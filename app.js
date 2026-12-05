@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.17';
+  var APP_VERSION = '1.18';
   var root = document.getElementById('root');
 
   // ======================= أدوات عامة =======================
@@ -427,7 +427,7 @@
     if (has('dashboard')) content.insertBefore(h('a', { class: 'tile wide dashtile', href: '#/dash', style: 'margin-bottom:12px' }, icon('dash'), h('div', null, 'لوحة اليوم', h('small', { text: 'إحصائيات اليوم وتنقل بين الأيام' }))), content.children[1]);
     var extra = [];
     if (has('dashboard')) extra.push(h('a', { class: 'tile', href: '#/gallery' }, icon('gallery'), h('div', null, 'معرض الصور', h('small', { text: 'صور التصاريح والجولات' }))), h('a', { class: 'tile', href: '#/meetings' }, icon('meet'), h('div', null, 'الاجتماعات', h('small', { text: 'محضر جديد وسجل' }))));
-    if (has('search')) extra.unshift(h('a', { class: 'tile', href: '#/find' }, icon('find'), h('div', null, 'الاستعلام عن تصريح', h('small', { text: 'بياناته وكم يوم انفتح ومين فتحه وقفله' }))));
+    if (has('site')) extra.unshift(h('a', { class: 'tile', href: '#/find' }, icon('find'), h('div', null, 'الاستعلام عن تصريح', h('small', { text: 'بياناته وكم يوم انفتح ومين فتحه وقفله' }))));
     if (has('admin')) extra.push(h('a', { class: 'tile', href: '#/emp' }, icon('report'), h('div', null, 'تقرير موظف', h('small', { text: 'فتح وإغلاق وصور بالشهر' }))), h('a', { class: 'tile', href: '#/obs' }, icon('obs'), h('div', null, 'ملاحظات السلامة', h('small', { text: 'أداء الموظفين' }))));
     if (extra.length) { content.appendChild(h('div', { class: 'sect', text: 'الأدوات الإدارية' })); content.appendChild(h('div', { class: 'tiles' }, extra)); }
     content.appendChild(h('div', { class: 'card' }, h('h2', { text: 'هذا الشهر' }), statsBox));
@@ -542,7 +542,11 @@
         h('div', { class: 'seg' }, segOpen, segClose),
         h('div', { class: 'field' }, h('label', { for: 'ptw', text: 'رقم التصريح' }), ptwIn),
         h('div', { class: 'field' }, noteIn),
-        go, msg, ambig));
+        go, msg, ambig,
+        // v1.18: استعلام عن تصريح بنفس الرقم المكتوب (قراءة فقط)
+        h('button', { class: 'btn ghost', type: 'button', style: 'margin-top:10px', onclick: function () {
+          var v = ptwIn.value.trim(); location.hash = '#/find' + (v ? '/' + encodeURIComponent(v) : '');
+        } }, 'استعلام عن تصريح')));
       box.appendChild(mineBox);
       loadMine(mineBox);
       if (!prefill && st.op !== 'close') setTimeout(function () { try { ptwIn.focus(); } catch (e) {} }, 50);
@@ -1648,7 +1652,7 @@
     });
   }
 
-  // ---------- v1.17: الاستعلام عن تصريح (صلاحية search: مشرف + مدير). قراءة فقط، على السجل كامل ----------
+  // ---------- v1.17: الاستعلام عن تصريح. قراءة فقط، على السجل كامل. من v1.18 صلاحية site (كل الموظفين) ----------
   function pageFind(q0) {
     var box = h('div'); shell('home', 'الاستعلام عن تصريح', box);
     box.appendChild(pageHead('الاستعلام عن تصريح', 'بياناته، كم يوم انفتح، ومين فتحه ومين قفله', 'r'));
@@ -1756,7 +1760,7 @@
     if (key === 'dash' && !has('dashboard')) key = 'home';
     if ((key === 'gallery' || key === 'meetings') && !has('dashboard')) key = 'home';
     if ((key === 'emp' || key === 'obs') && !has('admin')) key = 'home';
-    if (key === 'find' && !has('search')) key = 'home';
+    if (key === 'find' && !has('site')) key = 'home';   // v1.18: لكل الموظفين (كانت search)
     if (key === 'find') return pageFind(parts[1] ? decodeURIComponent(parts[1]) : '');
     if (key === 'gallery') return pageGallery();
     if (key === 'meetings') return pageMeetings(parts[1]);
