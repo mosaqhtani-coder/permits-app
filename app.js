@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.18';
+  var APP_VERSION = '1.19';
   var root = document.getElementById('root');
 
   // ======================= أدوات عامة =======================
@@ -259,10 +259,11 @@
     else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone) {
       items.push({ node: h('div', { class: 'msg info' }, 'لتثبيت التطبيق على الآيفون: زر المشاركة ثم "إضافة إلى الشاشة الرئيسية".') });
     }
-    var isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    items.push({ label: isLight ? 'التصميم: التبديل للوضع الفاخر الداكن' : 'التصميم: التبديل للوضع الفاتح', run: function () {
-      var nt = isLight ? 'lux' : 'light'; lsSet('ptw_theme', nt); document.documentElement.setAttribute('data-theme', nt);
-      var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', nt === 'light' ? '#0B2E1E' : '#0A0C0B');
+    // v1.19: لوحات السلامة (الافتراضي) <-> الفاخر الداكن
+    var isLux = document.documentElement.getAttribute('data-theme') === 'lux';
+    items.push({ label: isLux ? 'التصميم: التبديل للوحات السلامة' : 'التصميم: التبديل للوضع الفاخر الداكن', run: function () {
+      var nt = isLux ? 'signs' : 'lux'; lsSet('ptw_theme', nt); document.documentElement.setAttribute('data-theme', nt);
+      var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', nt === 'lux' ? '#0A0C0B' : '#14181B');
     } });
     items.push({ label: 'تغيير رابط الخادم', run: function () { renderSetup(true); } });
     items.push({ label: 'تسجيل الخروج', danger: true, run: function () { sessionLost(''); } });
@@ -502,12 +503,12 @@
       var ambig = h('div', { hidden: true });
       var segOpen = h('button', { type: 'button', class: st.op === 'open' ? 'on' : '' }, 'فتح');
       var segClose = h('button', { type: 'button', class: st.op === 'close' ? 'on close' : '' }, 'إغلاق');
-      var go = h('button', { class: 'btn' + (st.op === 'close' ? ' danger' : ''), type: 'button' }, 'متابعة');
+      var go = h('button', { class: 'btn' + (st.op === 'close' ? ' danger' : ' ok'), type: 'button' }, 'متابعة');
       var mineBox = h('div', { hidden: st.op !== 'close' });
       function setOp(o) {
         st.op = o; mineBox.hidden = o !== 'close';
         segOpen.className = o === 'open' ? 'on' : ''; segClose.className = o === 'close' ? 'on close' : '';
-        go.className = 'btn' + (o === 'close' ? ' danger' : '');
+        go.className = 'btn' + (o === 'close' ? ' danger' : ' ok');
       }
       segOpen.addEventListener('click', function () { setOp('open'); });
       segClose.addEventListener('click', function () { setOp('close'); });
@@ -611,7 +612,7 @@
       var ff = st.first ? fileFields(PHOTO_KEYS, 'op-') : null;
       var msg = h('div', { class: 'msg err', hidden: true });
       var noteIn = h('input', { class: 'input', type: 'text', maxlength: '300', placeholder: 'ملاحظة (اختياري)', value: note || '' });
-      var confirm = h('button', { class: 'btn' + (isOpen ? '' : ' danger'), type: 'button' }, isOpen ? 'اعتماد الفتح' : 'اعتماد الإغلاق');
+      var confirm = h('button', { class: 'btn' + (isOpen ? ' ok' : ' danger'), type: 'button' }, isOpen ? 'اعتماد الفتح' : 'اعتماد الإغلاق');
       var back = h('button', { class: 'btn gray', type: 'button' }, 'رجوع وتعديل');
       back.addEventListener('click', function () { if (!st.busy) step1(st.ptw); });
       confirm.addEventListener('click', function () {
@@ -655,7 +656,7 @@
       var photoStatus = h('div', { hidden: true });
       var again = h('button', { class: 'btn', type: 'button', onclick: function () { st.ptw = ''; step1(''); } }, res.op === 'إغلاق' ? 'إغلاق تصريح ثاني' : 'تسجيل تصريح ثاني');
       box.appendChild(h('div', { class: 'card', style: 'text-align:center' },
-        h('div', { style: 'font-size:48px', text: flagged ? '⚠️' : '✅' }), result, photoStatus,
+        h('div', { class: 'resicon' + (flagged ? ' w' : ''), style: 'font-size:48px', text: flagged ? '⚠️' : '✅' }), result, photoStatus,
         h('div', { style: 'margin-top:16px' }, again)));
       window.scrollTo(0, 0);
       if (chosen.length) {
